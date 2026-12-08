@@ -29,6 +29,7 @@ export function initialiseSocket(server) {
             next();
 
         } catch (error) {
+            console.log("Could not authorise attempt to connect to socket.")
             next(new Error("Unauthorised"));
         }
     });
