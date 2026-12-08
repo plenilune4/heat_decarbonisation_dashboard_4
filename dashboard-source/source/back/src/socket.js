@@ -1,0 +1,50 @@
+import { Server } from "socket.io";
+import jwt from "jsonwebtoken";
+
+export function initialiseSocket(server) {
+
+    const io = new Server(server, {
+        cors: {
+            origin: process.env.FRONTEND_URL,
+            methods: ["GET", "POST"],
+            credentials: true,
+        }
+    });
+
+    // Authenticate the connecting user.
+    // There is already separate middleware so we should try to use that if possible? To do.
+    io.use((socket, next) => {
+        try {
+            const token = socket.handshake.auth.token;
+
+            const decoded = jwt.verify(
+                token,
+                process.env.JWT_SECRET
+            );
+
+            socket.userId = decoded.userId;
+
+            next();
+
+        } catch (error) {
+            next(new Error("Unauthorised"));
+        }
+    });
+
+    // Put the user into their own room
+    io.on("connection", (socket) => {
+
+        const userId = socket.userId;
+
+        socket.join(`user:${userId}`);
+
+        console.log(`User connected: ${userId}`);
+
+        socket.on("disconnect", () => {
+            console.log(`User disconnected: ${userId}`);
+        });
+
+    });
+
+    return io;
+}

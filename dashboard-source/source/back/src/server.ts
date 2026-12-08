@@ -8,6 +8,7 @@ import BaseRouter from './routes/api'
 import {buildingService} from "./services";
 import { connectRedis } from "./redis.js";
 import { startJobNotifications } from "./services/job-notifications.js";
+import {initialiseSocket} from "./socket.js"
 
 import { Server } from "socket.io";
 
@@ -19,13 +20,7 @@ app.use(cors())
 
 const server = http.createServer(app);
 
-const io = new Server(server, {
-  cors: {
-    origin: process.env.FRONTEND_URL
-  }
-});
-
-
+const io = initialiseSocket(server)
 
 async function start() {
     await buildingService.ready();
