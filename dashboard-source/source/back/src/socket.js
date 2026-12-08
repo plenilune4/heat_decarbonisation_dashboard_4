@@ -17,6 +17,8 @@ export function initialiseSocket(server) {
         try {
             const token = socket.handshake.auth.token;
 
+            console.log("Incoming socket connection with token: ", token)
+
             const decoded = jwt.verify(
                 token,
                 process.env.JWT_SECRET
