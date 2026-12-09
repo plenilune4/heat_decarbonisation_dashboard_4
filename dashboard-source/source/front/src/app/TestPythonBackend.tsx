@@ -2,23 +2,60 @@ import Button from '@/components/Button'
 import {api} from "@/services/api.service";
 import ROUTES from "@/ROUTES";
 import {useEffect, useState} from "react";
+import { useAuth } from '@/services/authentication.service'
 import socket from "../services/socket";
 
 export default function TestPythonBackend() {
 
     const token = localStorage.getItem("token");
 
-    const [apiResponse, setApiResponse] = useState(null)
+    const [jobId, setJobId] = useState<string>(null)
+    const [jobStatus, setJobStatus] = useState<string>("idle");
+    const [socketStatus, setSocketStatus] = useState<string>("disconnected");
+    const [results, setResults] = useState([]);
+
+    socket.on('connect', () => {
+        console.log("Connected to socket.")
+        setSocketStatus("connected")
+    })
+    socket.on('disconnect', () => {
+        console.log("Disconnected from socket.")
+        setSocketStatus("unconnected")
+    })
 
     // Try to connect to socket.io
     useEffect(() => {
-        if (!token) return;
+        if (!token){
+            console.log("No authorisation token.")
+            return;
+        }
+
+        console.log("Connecting to socket with this authorisation: ", token)
         socket.auth = {token};
         socket.connect();
+
         return () => {
             socket.disconnect();
         };
     }, [token]);
+
+
+    useEffect(() => {
+
+        function handleJobComplete(data) {
+            if (data.jobId !== jobId) return;
+            setJobStatus("completed");
+            //fetchResults(data.jobId);
+        }
+        // Here, socket listens for the "jobComplete" message.
+        // This message is emitted to socket by the redis subscriber in the backend,
+        // which in turn is listening for the "job_complete" message emitted by Python.
+        socket.on("jobComplete", handleJobComplete);
+
+        return () => {
+            socket.off("jobComplete", handleJobComplete);
+        };
+    }, [jobId]);
 
 
     return (
@@ -30,27 +67,19 @@ export default function TestPythonBackend() {
                         param2: 20,
                         param3: '30',
                         param4: true,
-                    }).then((data) => {
-                    setApiResponse(data);
-                    console.log("api response", data)
+                    }).then((resp) => {
+                    setJobId(resp.data["jobId"]);
+                    console.log("api response", resp)
                 })
                 }
             >
             </Button>
-            {apiResponse}
+            <text>
+                Socket status: {socketStatus}<br/>
+                Your optimisation ID: {jobId}<br/>
+                Status of this job: {jobStatus}<br/></text>
         </div>
     )
 }
 
-
-function App() {
-
-
-    return (
-        // Your application components
-        <div>
-            My optimisation application
-        </div>
-    );
-}
 
