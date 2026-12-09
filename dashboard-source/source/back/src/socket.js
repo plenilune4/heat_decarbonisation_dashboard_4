@@ -3,10 +3,7 @@ import jwt from "jsonwebtoken";
 
 export function initialiseSocket(server) {
 
-
     console.log(`Initialising socket with origin ${process.env.FRONTEND_URL}`)
-    console.log("Other env vars:")
-    console.log(process.env)
 
     const io = new Server(server, {
         cors: {
