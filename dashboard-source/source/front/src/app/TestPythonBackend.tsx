@@ -2,11 +2,14 @@ import Button from '@/components/Button';
 import { api } from "@/services/api.service";
 import ROUTES from "@/ROUTES";
 import { useEffect, useState } from "react";
+import {useAuth} from '@/services/authentication.service'
 import socket from "../services/socket";
 
 export default function TestPythonBackend() {
 
-    const token = localStorage.getItem("token");
+    const rawtoken = localStorage.getItem("token");
+
+    const token = JSON.parse(rawtoken)
 
     const [jobId, setJobId] = useState<string | null>(null);
     const [jobStatus, setJobStatus] = useState("idle");
@@ -57,7 +60,13 @@ export default function TestPythonBackend() {
 
         console.log("Attempting Socket.IO connection...");
 
-        socket.auth = { token };
+        console.log("token looks like...")
+        console.log(typeof(token))
+        console.log(token)
+
+        let accessToken = token["accessToken"]
+
+        socket.auth = {accessToken};
         socket.connect();
 
         return () => {
