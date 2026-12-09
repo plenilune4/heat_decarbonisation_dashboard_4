@@ -7,7 +7,7 @@ export function initialiseSocket(server) {
 
     const io = new Server(server, {
         cors: {
-            origin: process.env.FRONTEND_URL,
+            origin: [process.env.FRONTEND_URL,"143.167.51.192"],
             methods: ["GET", "POST"],
             credentials: true,
         }
