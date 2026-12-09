@@ -69,7 +69,6 @@ export default function TestPythonBackend() {
                         param4: true,
                     }).then((resp) => {
                     setJobId(resp.data["jobId"]);
-                    console.log("api response", resp)
                 })
                 }
             >
