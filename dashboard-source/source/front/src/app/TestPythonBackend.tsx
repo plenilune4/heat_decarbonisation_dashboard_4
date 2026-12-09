@@ -66,7 +66,9 @@ export default function TestPythonBackend() {
 
         let accessToken = token["accessToken"]
 
-        socket.auth = {accessToken};
+        console.log("accessToken looks like ", accessToken)
+
+        socket.auth = {token:accessToken};
         socket.connect();
 
         return () => {
