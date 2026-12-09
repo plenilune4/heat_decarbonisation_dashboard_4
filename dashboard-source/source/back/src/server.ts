@@ -9,7 +9,6 @@ import {buildingService} from "./services";
 import { connectRedis } from "./redis.js";
 import { startJobNotifications } from "./services/job-notifications.js";
 import {initialiseSocket} from "./socket.js"
-
 import { Server } from "socket.io";
 
 // import { startClientAccessReminderScheduler } from './services/client-access-reminder.service'
@@ -20,7 +19,9 @@ app.use(cors())
 
 const server = http.createServer(app);
 
+console.log("Starting Socket.IO...")
 const io = initialiseSocket(server)
+console.log("...Socket.IO started successfully.")
 
 async function start() {
     await buildingService.ready();
