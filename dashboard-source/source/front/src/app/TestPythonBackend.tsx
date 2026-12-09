@@ -1,39 +1,43 @@
-import Button from '@/components/Button'
-import {api} from "@/services/api.service";
+import Button from '@/components/Button';
+import { api } from "@/services/api.service";
 import ROUTES from "@/ROUTES";
-import {useEffect, useState} from "react";
-import {useAuth} from '@/services/authentication.service'
+import { useEffect, useState } from "react";
 import socket from "../services/socket";
 
 export default function TestPythonBackend() {
 
     const token = localStorage.getItem("token");
 
-    const [jobId, setJobId] = useState<string>(null)
-    const [jobStatus, setJobStatus] = useState<string>("idle");
-    const [socketStatus, setSocketStatus] = useState<string>("disconnected");
-    const [results, setResults] = useState([]);
+    const [jobId, setJobId] = useState<string | null>(null);
+    const [jobStatus, setJobStatus] = useState("idle");
+    const [socketStatus, setSocketStatus] = useState("disconnected");
 
-
+    // Register Socket.IO event listeners
     useEffect(() => {
+
         function handleConnect() {
-            console.log("Connected to socket.");
+            console.log("Connected to Socket.IO:", socket.id);
             setSocketStatus("connected");
         }
 
-        function handleDisconnect(reason) {
-            console.log("Disconnected from socket:", reason);
+        function handleDisconnect(reason: string) {
+            console.log("Disconnected from Socket.IO:", reason);
             setSocketStatus("disconnected");
         }
 
-        function handleConnectError(error) {
-            console.error("Socket connection error:", error.message);
+        function handleConnectError(error: Error) {
+            console.error("Socket connection failed:", error.message);
             setSocketStatus("error");
         }
 
         socket.on("connect", handleConnect);
         socket.on("disconnect", handleDisconnect);
         socket.on("connect_error", handleConnectError);
+
+        // Account for an existing connection
+        if (socket.connected) {
+            setSocketStatus("connected");
+        }
 
         return () => {
             socket.off("connect", handleConnect);
@@ -43,65 +47,92 @@ export default function TestPythonBackend() {
 
     }, []);
 
-
-    // Try to connect to socket.io
+    // Establish Socket.IO connection
     useEffect(() => {
+
         if (!token) {
-            console.log("No authorisation token.")
+            console.log("No authorisation token.");
             return;
         }
 
-        console.log("Connecting to socket with this authorisation: ", token)
-        socket.auth = {token};
+        console.log("Attempting Socket.IO connection...");
+
+        socket.auth = { token };
         socket.connect();
 
         return () => {
             socket.disconnect();
         };
+
     }, [token]);
 
-
+    // Listen for completed optimisation jobs
     useEffect(() => {
 
-        function handleJobComplete(data) {
+        function handleJobComplete(data: { jobId: string }) {
+
+            console.log("Received job completion:", data);
+
             if (data.jobId !== jobId) return;
+
             setJobStatus("completed");
-            //fetchResults(data.jobId);
+
+            // Retrieve results from MongoDB via Express
+            // fetchResults(data.jobId);
         }
 
-        // Here, socket listens for the "jobComplete" message.
-        // This message is emitted to socket by the redis subscriber in the backend,
-        // which in turn is listening for the "job_complete" message emitted by Python.
         socket.on("jobComplete", handleJobComplete);
 
         return () => {
             socket.off("jobComplete", handleJobComplete);
         };
+
     }, [jobId]);
 
+    // Submit optimisation
+    async function runOptimisation() {
+
+        setJobStatus("queued");
+
+        try {
+
+            const resp = await api(
+                ROUTES.app.optimiseDHNlayout,
+                {
+                    param1: 1,
+                    param2: 20,
+                    param3: '30',
+                    param4: true
+                }
+            );
+
+            setJobId(resp.data.jobId);
+
+            console.log("Submitted job:", resp.data.jobId);
+
+        } catch (error) {
+
+            console.error("Optimisation submission failed:", error);
+
+            setJobStatus("failed");
+        }
+    }
 
     return (
         <div>
-            <Button
-                onClick={() => api(ROUTES.app.optimiseDHNlayout,
-                    {
-                        param1: 1,
-                        param2: 20,
-                        param3: '30',
-                        param4: true,
-                    }).then((resp) => {
-                    setJobId(resp.data["jobId"]);
-                })
-                }
-            >
+
+            <Button onClick={runOptimisation}>
+                Run optimisation
             </Button>
-            <text>
-                Socket status: {socketStatus}<br/>
-                Your job ID: {jobId}<br/>
-                Status of this job: {jobStatus}<br/>
-            </text>
+
+            <p>Socket status: {socketStatus}</p>
+
+            <p>Socket ID: {socket.id || "Not connected"}</p>
+
+            <p>Your job ID: {jobId || "None"}</p>
+
+            <p>Status of this job: {jobStatus}</p>
+
         </div>
-    )
+    );
 }
-
-
