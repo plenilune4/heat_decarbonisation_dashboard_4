@@ -1,4 +1,4 @@
-import { Server } from "socket.io";
+import {Server} from "socket.io";
 import jwt from "jsonwebtoken";
 
 export function initialiseSocket(server) {
@@ -15,26 +15,49 @@ export function initialiseSocket(server) {
 
     // Authenticate the connecting user.
     // There is already separate middleware so we should try to use that if possible? To do.
+    // io.use((socket, next) => {
+    //     try {
+    //         const token = socket.handshake.auth.token;
+    //
+    //         console.log("Incoming socket connection with token: ", token)
+    //
+    //         const decoded = jwt.verify(
+    //             token,
+    //             process.env.JWT_SECRET
+    //         );
+    //
+    //         socket.userId = decoded.userId;
+    //
+    //         next();
+    //
+    //     } catch (error) {
+    //         console.log("Could not authorise attempt to connect to socket.")
+    //         next(new Error("Unauthorised"));
+    //     }
+    // });
+
+
     io.use((socket, next) => {
         try {
             const token = socket.handshake.auth.token;
-
-            console.log("Incoming socket connection with token: ", token)
-
+            console.log("Socket authentication attempt");
+            if (!token) {
+                throw new Error("No token supplied");
+            }
             const decoded = jwt.verify(
                 token,
                 process.env.JWT_SECRET
             );
-
+            console.log("Socket authentication successful");
             socket.userId = decoded.userId;
-
             next();
 
         } catch (error) {
-            console.log("Could not authorise attempt to connect to socket.")
-            next(new Error("Unauthorised"));
+            console.error("Socket authentication failed:", error.message);
+            next(new Error(error.message));
         }
     });
+
 
     // Put the user into their own room
     io.on("connection", (socket) => {

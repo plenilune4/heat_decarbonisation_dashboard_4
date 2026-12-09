@@ -2,7 +2,7 @@ import Button from '@/components/Button'
 import {api} from "@/services/api.service";
 import ROUTES from "@/ROUTES";
 import {useEffect, useState} from "react";
-import { useAuth } from '@/services/authentication.service'
+import {useAuth} from '@/services/authentication.service'
 import socket from "../services/socket";
 
 export default function TestPythonBackend() {
@@ -14,18 +14,39 @@ export default function TestPythonBackend() {
     const [socketStatus, setSocketStatus] = useState<string>("disconnected");
     const [results, setResults] = useState([]);
 
-    socket.on('connect', () => {
-        console.log("Connected to socket.")
-        setSocketStatus("connected")
-    })
-    socket.on('disconnect', () => {
-        console.log("Disconnected from socket.")
-        setSocketStatus("unconnected")
-    })
+
+    useEffect(() => {
+        function handleConnect() {
+            console.log("Connected to socket.");
+            setSocketStatus("connected");
+        }
+
+        function handleDisconnect(reason) {
+            console.log("Disconnected from socket:", reason);
+            setSocketStatus("disconnected");
+        }
+
+        function handleConnectError(error) {
+            console.error("Socket connection error:", error.message);
+            setSocketStatus("error");
+        }
+
+        socket.on("connect", handleConnect);
+        socket.on("disconnect", handleDisconnect);
+        socket.on("connect_error", handleConnectError);
+
+        return () => {
+            socket.off("connect", handleConnect);
+            socket.off("disconnect", handleDisconnect);
+            socket.off("connect_error", handleConnectError);
+        };
+
+    }, []);
+
 
     // Try to connect to socket.io
     useEffect(() => {
-        if (!token){
+        if (!token) {
             console.log("No authorisation token.")
             return;
         }
@@ -47,6 +68,7 @@ export default function TestPythonBackend() {
             setJobStatus("completed");
             //fetchResults(data.jobId);
         }
+
         // Here, socket listens for the "jobComplete" message.
         // This message is emitted to socket by the redis subscriber in the backend,
         // which in turn is listening for the "job_complete" message emitted by Python.
@@ -75,8 +97,9 @@ export default function TestPythonBackend() {
             </Button>
             <text>
                 Socket status: {socketStatus}<br/>
-                Your optimisation ID: {jobId}<br/>
-                Status of this job: {jobStatus}<br/></text>
+                Your job ID: {jobId}<br/>
+                Status of this job: {jobStatus}<br/>
+            </text>
         </div>
     )
 }
