@@ -91,11 +91,8 @@ export default function TestPythonBackend() {
 
     // Submit optimisation
     async function runOptimisation() {
-
         setJobStatus("queued");
-
         try {
-
             const resp = await api(
                 ROUTES.app.optimiseDHNlayout,
                 {
@@ -105,34 +102,25 @@ export default function TestPythonBackend() {
                     param4: true
                 }
             );
-
+            // @ts-ignore
             setJobId(resp.data.jobId);
-
+            //@ts-ignore
             console.log("Submitted job:", resp.data.jobId);
-
         } catch (error) {
-
             console.error("Optimisation submission failed:", error);
-
             setJobStatus("failed");
         }
     }
 
     return (
         <div>
-
             <Button onClick={runOptimisation}>
                 Run optimisation
             </Button>
-
             <p>Socket status: {socketStatus}</p>
-
             <p>Socket ID: {socket.id || "Not connected"}</p>
-
             <p>Your job ID: {jobId || "None"}</p>
-
             <p>Status of this job: {jobStatus}</p>
-
         </div>
     );
 }
