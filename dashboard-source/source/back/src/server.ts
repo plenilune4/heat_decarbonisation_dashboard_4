@@ -37,6 +37,7 @@ async function start() {
 
 start();
 
+// the following may need to change to server.use
 
 // Parsing JSON
 app.use(express.json({ limit: '16mb' }))
@@ -57,4 +58,5 @@ app.use('/api/log', logRouter)
 // startClientAccessReminderScheduler()
 
 
-export default app
+// export default app
+export default server
