@@ -46,9 +46,10 @@ export default function TestPythonBackend() {
 
     }, []);
 
+    const rawtoken = localStorage.getItem("token");
+
     // Establish Socket.IO connection
     useEffect(() => {
-        const rawtoken = localStorage.getItem("token");
         const token = JSON.parse(rawtoken)
 
         if (!token) {
@@ -75,7 +76,7 @@ export default function TestPythonBackend() {
             socket.disconnect();
         };
 
-    }, [token]);
+    }, [rawtoken]);
 
     // Listen for completed optimisation jobs
     useEffect(() => {
