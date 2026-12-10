@@ -48,8 +48,10 @@ export function initialiseSocket(server) {
                 token,
                 process.env.JWT_SECRET
             );
-            console.log("Socket authentication successful");
+            console.log("Socket authentication successful.");
+            console.log("token looks like", decoded)
             socket.userId = decoded.userId;
+            console.log(`Decoded userID is ${decoded.userId}.`)
             next();
 
         } catch (error) {
