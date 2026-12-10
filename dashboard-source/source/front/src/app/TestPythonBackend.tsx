@@ -1,15 +1,11 @@
 import Button from '@/components/Button';
-import { api } from "@/services/api.service";
+import {api} from "@/services/api.service";
 import ROUTES from "@/ROUTES";
-import { useEffect, useState } from "react";
+import {useEffect, useState} from "react";
 import {useAuth} from '@/services/authentication.service'
 import socket from "../services/socket";
 
 export default function TestPythonBackend() {
-
-    const rawtoken = localStorage.getItem("token");
-
-    const token = JSON.parse(rawtoken)
 
     const [jobId, setJobId] = useState<string | null>(null);
     const [jobStatus, setJobStatus] = useState("idle");
@@ -52,6 +48,8 @@ export default function TestPythonBackend() {
 
     // Establish Socket.IO connection
     useEffect(() => {
+        const rawtoken = localStorage.getItem("token");
+        const token = JSON.parse(rawtoken)
 
         if (!token) {
             console.log("No authorisation token.");
@@ -61,17 +59,19 @@ export default function TestPythonBackend() {
         console.log("Attempting Socket.IO connection...");
 
         console.log("token looks like...")
-        console.log(typeof(token))
+        console.log(typeof (token))
         console.log(token)
 
         let accessToken = token["accessToken"]
 
         console.log("accessToken looks like ", accessToken)
 
-        socket.auth = {token:accessToken};
+        socket.auth = {token: accessToken};
         socket.connect();
 
+        // This is the optional cleanup mechanism for effects. Every effect may return a function that cleans up after it:
         return () => {
+            console.log("cleanup: disconnecting socket")
             socket.disconnect();
         };
 
