@@ -57,8 +57,9 @@ export function initialiseSocket(server) {
             // }
 
             // socket.userId = decoded.userId;
-            socket.userId = decoded.uuid;
-            console.log(`Decoded userID is ${decoded.userId}.`)
+            console.log("decoded token: ", decoded)
+            socket.userId = decoded['uuid'];
+            console.log(`Decoded userID is ${decoded['uuid']}.`)
             next();
 
         } catch (error) {
