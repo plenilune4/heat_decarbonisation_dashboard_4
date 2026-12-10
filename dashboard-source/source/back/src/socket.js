@@ -49,8 +49,15 @@ export function initialiseSocket(server) {
                 process.env.JWT_SECRET
             );
             console.log("Socket authentication successful.");
-            console.log("token looks like", decoded)
-            socket.userId = decoded.userId;
+            // A decoded token looks like:
+            // {
+            //     uuid: '6a0f2d13f71ab05b6e01453b',
+            //     iat: 1796915997895,
+            //     exp:1796919597895
+            // }
+
+            // socket.userId = decoded.userId;
+            socket.userId = decoded.uuid;
             console.log(`Decoded userID is ${decoded.userId}.`)
             next();
 
