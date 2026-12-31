@@ -134,7 +134,7 @@ export class BuildingService {
             __dirname,
             "..",
             "data",
-            "verisk_sy_buildings"
+            "sy_buildings"
         );
 
         const geojsonFiles =

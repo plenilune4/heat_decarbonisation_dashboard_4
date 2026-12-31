@@ -19,3 +19,4 @@ node_modules/
 *.geojson
 !/dashboard-source/source/back/data/verisk_sy_buildings
 !/dashboard-source/source/back/data/sy_buildings
+/dashboard-source/source/optimisation/gurobi14.0.0_linux64.tar.gz

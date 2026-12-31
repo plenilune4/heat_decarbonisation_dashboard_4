@@ -265,7 +265,7 @@ router.get(`${ROUTES.getVBuildingData1}/:z/:x/:y`,
             __dirname,
             "..",
             "data",
-            "verisk_sy_buildings",
+            "sy_buildings",
             z,
             x,
             `${y}.geojson`
