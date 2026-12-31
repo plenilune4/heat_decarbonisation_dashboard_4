@@ -62,15 +62,21 @@ export default function ArchetypePanel({
                     <div className='flex flex-row gap-10 items-center'>
                         <div>
                             <h2 className='text-xl font-bold'>{"Building count:"}</h2>
-                            <h2 className='text-xl text-neutral-500 pt-1'>{new Intl.NumberFormat().format(parentArchetype.totalBuildings)}</h2>
+                            <h2 className='text-xl text-neutral-500 pt-1'>{new Intl.NumberFormat('en-GB', {
+                                maximumFractionDigits: 0
+                            }).format(parentArchetype.totalBuildings)}</h2>
                         </div>
                         <div>
                             <h2 className='text-xl font-bold'>{"GFA (sqm):"}</h2>
-                            <h2 className='text-xl text-neutral-500 pt-1'>{new Intl.NumberFormat().format(parentArchetype.totalGFA)}</h2>
+                            <h2 className='text-xl text-neutral-500 pt-1'>{new Intl.NumberFormat('en-GB', {
+                                maximumFractionDigits: 0
+                            }).format(parentArchetype.totalGFA)}</h2>
                         </div>
                         <div>
                             <h2 className='text-xl font-bold'>{"Baseline heat demand (GWh/a):"}</h2>
-                            <h2 className='text-xl text-neutral-500 pt-1'>{new Intl.NumberFormat().format(parentArchetype.totalHeatDemand)}</h2>
+                            <h2 className='text-xl text-neutral-500 pt-1'>{new Intl.NumberFormat('en-GB', {
+                                maximumFractionDigits: 0
+                            }).format(parentArchetype.totalHeatDemand)}</h2>
                         </div>
 
                         <div className='ml-auto'>
@@ -103,15 +109,15 @@ export default function ArchetypePanel({
             <div className='pl-16 pt-5'>
                 {expanded && child_archetypes.length && (level < 10) && (
                     child_archetypes.filter((ar) => (ar.totalBuildings > 0))
-                        .sort((a,b) => (b.totalHeatDemand - a.totalHeatDemand))
+                        .sort((a, b) => (b.totalHeatDemand - a.totalHeatDemand))
                         .map((a) => (<ArchetypePanel
-                            key={`${a.name}_${level}`}
-                            buildingStockSummary={buildingStockSummary}
-                            archetypes={archetypes}
-                            parentArchetype={a}
-                            level={level + 1}
-                        />)
-                    )
+                                key={`${a.name}_${level}`}
+                                buildingStockSummary={buildingStockSummary}
+                                archetypes={archetypes}
+                                parentArchetype={a}
+                                level={level + 1}
+                            />)
+                        )
                 )}
             </div>
 
