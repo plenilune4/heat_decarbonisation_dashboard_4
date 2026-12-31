@@ -263,8 +263,7 @@ export class BuildingService {
             }
             const props = feature.properties ?? {};
             const archetype = props.archetype.replaceAll(",", "") ?? "Not found";
-            const floorArea =
-                Number(props.gross_area) || (props.premise_floor_count || 2) * (props.premise_area || 0); // note there are actually a lot of GFAs missing at present.
+            const floorArea = (props.premise_floor_count_int || 2) * (props.geometry_area || 0); // Since the geometries have been adjusted, we can't use the database GFA anymore, but must work from the footprint and number of floors.
 
             let record = summary.get(archetype);
 
@@ -316,8 +315,7 @@ export class BuildingService {
                 continue;
             const props = item.feature.properties ?? {};
             const archetype = props.archetype.replaceAll(",", "") ?? "Not found";
-            const floorArea =
-                Number(props.gross_area) || (props.premise_floor_count || 2) * (props.premise_area || 0); // note there are actually a lot of GFAs missing at present.
+            const floorArea = (props.premise_floor_count_int || 2) * (props.geometry_area || 0); // note there are actually a lot of GFAs missing at present.
 
             let record = building_stock_summary.get(archetype);
 
