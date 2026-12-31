@@ -18,3 +18,4 @@ node_modules/
 /fancy_csv_input - Copy.csv
 *.geojson
 !/dashboard-source/source/back/data/verisk_sy_buildings
+!/dashboard-source/source/back/data/sy_buildings
