@@ -75,7 +75,7 @@ export default function ArchetypePanel({
                         <div>
                             <h2 className='text-xl font-bold'>{"Baseline heat demand (GWh/a):"}</h2>
                             <h2 className='text-xl text-neutral-500 pt-1'>{new Intl.NumberFormat('en-GB', {
-                                maximumFractionDigits: 0
+                                maximumFractionDigits: 3
                             }).format(parentArchetype.totalHeatDemand)}</h2>
                         </div>
 
