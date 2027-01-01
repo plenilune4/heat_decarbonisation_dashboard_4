@@ -1185,6 +1185,11 @@ const MapDashboard: React.FC = () => {
                                     key={"TopB" + JSON.stringify(buildingStockSummary)}
                                     buildingStockSummary={buildingStockSummary} archetypes={archetypes}
                                     parentArchetype={archetypesByName["Non-residential"]} level={1}/>
+                                <ArchetypePanel
+                                    // key={"TopB" + triggerPanelUpdate}
+                                    key={"TopC" + JSON.stringify(buildingStockSummary)}
+                                    buildingStockSummary={buildingStockSummary} archetypes={archetypes}
+                                    parentArchetype={archetypesByName["Non-residential"]} level={1}/>
                             </div>
                         )
                     }
